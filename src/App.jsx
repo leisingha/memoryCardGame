@@ -18,16 +18,22 @@ function App() {
     return copy;
   };
 
+  //race condition safe
   const handleCardClick = (id) => {
-    if (clickedCards.includes(id)) {
-      setScore(0);
-      setClickedCards([]);
-    } else {
-      const nextScore = score + 1;
-      setScore(nextScore);
-      setBestScore(Math.max(bestScore, nextScore));
-      setClickedCards([...clickedCards, id]);
-    }
+    setClickedCards((prevClicked) => {
+      if (prevClicked.includes(id)) {
+        setScore(0);
+        return [];
+      }
+
+      setScore((prevScore) => {
+        const nextScore = prevScore + 1;
+        setBestScore((prevBest) => Math.max(prevBest, nextScore));
+        return nextScore;
+      });
+
+      return [...prevClicked, id];
+    });
 
     setCards((prev) => shuffleCards(prev));
   };
@@ -58,9 +64,11 @@ function App() {
 
   return (
     <>
-      {cards.map((card) => (
-        <Card key={card.id} card={card} onClick={handleCardClick} />
-      ))}
+      <div className="card-grid">
+        {cards.map((card) => (
+          <Card key={card.id} card={card} onClick={handleCardClick} />
+        ))}
+      </div>
       <Scoreboard score={score} bestScore={bestScore} />
     </>
   );
