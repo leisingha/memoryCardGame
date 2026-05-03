@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Card from "./components/Card";
 import Scoreboard from "./components/Scoreboard";
 import "./App.css";
+import { fetchPokemonCards } from "./utils/Api";
 
 function App() {
   const [score, setScore] = useState(0);
@@ -42,20 +43,7 @@ function App() {
 
   useEffect(() => {
     async function loadCards() {
-      const responses = await Promise.all(
-        pokeIDs.map((id) =>
-          fetch(`https://pokeapi.co/api/v2/pokemon/${id}`).then((r) =>
-            r.json(),
-          ),
-        ),
-      );
-
-      const loadedCards = responses.map((p) => ({
-        id: p.id,
-        name: p.name,
-        imageUrl: p.sprites.other["official-artwork"].front_default,
-      }));
-
+      const loadedCards = await fetchPokemonCards(pokeIDs);
       setCards(shuffleCards(loadedCards));
     }
 
